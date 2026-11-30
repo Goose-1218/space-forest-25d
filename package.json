@@ -1,0 +1,15 @@
+{
+  "name": "space-forest-25d",
+  "version": "0.1.0",
+  "description": "A third-person 2.5D orbital light-and-shadow exploration puzzle rendered purely on an HTML5 2D canvas.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "vite": "^6.2.0"
+  }
+}

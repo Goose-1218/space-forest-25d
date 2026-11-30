@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Space-Forest 2.5D — Milestone 6</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <canvas id="scene" aria-label="Third-Person Space-Forest 2.5D Canvas"></canvas>
+
+    <div id="orbital-telemetry" aria-live="polite">
+      <span id="orbital-text">0.39 AU &middot; Approaching</span>
+      <span class="vigil-sep" aria-hidden="true">&middot;</span>
+      <span class="vigil-pips" aria-label="Vigil Progress">
+        <span class="vigil-pip" id="vigil-pip-0"></span>
+        <span class="vigil-pip" id="vigil-pip-1"></span>
+        <span class="vigil-pip" id="vigil-pip-2"></span>
+      </span>
+    </div>
+
+    <div id="corner-hint" aria-hidden="true">Arrows to roam &middot; Space to pulse &middot; G guide &middot; D tune</div>
+
+    <div id="field-guide" class="guide-overlay" role="dialog" aria-modal="true" aria-labelledby="guide-heading">
+      <div class="guide-card">
+        <div class="guide-header">
+          <div class="guide-eyebrow">Orbital Field Guide</div>
+          <h1 id="guide-heading" class="guide-title">Under the Mother&rsquo;s Gaze</h1>
+        </div>
+
+        <div class="guide-grid">
+          <section class="guide-section">
+            <div class="guide-section-head">
+              <span class="guide-dot dot-sense" aria-hidden="true"></span>
+              <h2>Roam &amp; Sense</h2>
+            </div>
+            <p>
+              <kbd>Arrow Keys</kbd> steer &amp; glide &middot; <kbd>Space</kbd> emits a sonar pulse
+              (reveals faint sky-threads &amp; attunes nearby monuments) &middot; <kbd>D</kbd> opens tuning.
+            </p>
+          </section>
+
+          <section class="guide-section">
+            <div class="guide-section-head">
+              <span class="guide-dot dot-close" aria-hidden="true"></span>
+              <h2>Close Orbit (Looming Eye)</h2>
+            </div>
+            <p>
+              Hide inside dark monument or ridge shadows&mdash;or cross during <em>The Mother&rsquo;s Blink</em>&mdash;and
+              press <kbd>Space</kbd> while sheltered beside each of the 3 Vigil Monuments.
+            </p>
+          </section>
+
+          <section class="guide-section">
+            <div class="guide-section-head">
+              <span class="guide-dot dot-far" aria-hidden="true"></span>
+              <h2>Far Orbit (Distant Eye)</h2>
+            </div>
+            <p>
+              Climb sunlit ridges to gather a golden warmth halo, carry it into shadowed valleys, and
+              press <kbd>Space</kbd> beside each Vigil Monument before it fades.
+            </p>
+          </section>
+
+          <section class="guide-section">
+            <div class="guide-section-head">
+              <span class="guide-dot dot-shift" aria-hidden="true"></span>
+              <h2>Shift Worlds</h2>
+            </div>
+            <p>
+              Attune all 3 Vigil Monuments to dissolve the sentinel&rsquo;s veil, then meet
+              <code>hello world</code> to enter the next orbit.
+            </p>
+          </section>
+        </div>
+
+        <div class="guide-footer">
+          <button id="btn-guide-skip" type="button" class="guide-skip-btn">Enter / Skip</button>
+          <span class="guide-key-hint"><kbd>Space</kbd> &middot; <kbd>Enter</kbd> &middot; <kbd>Esc</kbd></span>
+        </div>
+      </div>
+    </div>
+
+    <aside id="tuning-panel" class="hud-panel is-hidden" aria-label="Visual Tuning Panel">
+      <div class="hud-header">
+        <span class="hud-title">Visual Tuning</span>
+        <div class="hud-header-actions">
+          <button id="btn-open-guide" type="button" class="hud-reset" title="Open Field Guide (G)">Guide</button>
+          <button id="btn-reset" type="button" class="hud-reset" title="Reset to Generation 1">Reset</button>
+        </div>
+      </div>
+
+      <label class="hud-control">
+        <span class="hud-label-row">
+          <span>Camera FOV</span>
+          <output id="val-fov">60°</output>
+        </span>
+        <input id="slider-fov" type="range" min="42" max="82" step="1" value="60" />
+      </label>
+
+      <label class="hud-control">
+        <span class="hud-label-row">
+          <span>Camera Distance</span>
+          <output id="val-cam-dist">4.8</output>
+        </span>
+        <input id="slider-cam-dist" type="range" min="2.8" max="9.0" step="0.2" value="4.8" />
+      </label>
+
+      <label class="hud-control">
+        <span class="hud-label-row">
+          <span>Camera Height</span>
+          <output id="val-cam-height">2.1</output>
+        </span>
+        <input id="slider-cam-height" type="range" min="0.9" max="5.0" step="0.1" value="2.1" />
+      </label>
+
+      <label class="hud-control">
+        <span class="hud-label-row">
+          <span>Hill Amplitude</span>
+          <output id="val-amplitude">2.80</output>
+        </span>
+        <input id="slider-amplitude" type="range" min="0.5" max="5.0" step="0.1" value="2.8" />
+      </label>
+
+      <label class="hud-control">
+        <span class="hud-label-row">
+          <span>Grid Resolution</span>
+          <output id="val-resolution">50×50</output>
+        </span>
+        <input id="slider-resolution" type="range" min="24" max="68" step="2" value="50" />
+      </label>
+
+      <label class="hud-control">
+        <span class="hud-label-row">
+          <span>Light Angle</span>
+          <output id="val-light">0°</output>
+        </span>
+        <input id="slider-light" type="range" min="0" max="360" step="1" value="0" />
+      </label>
+
+      <div class="hud-divider"></div>
+
+      <div class="hud-world-meta">
+        <div class="hud-meta-top">
+          <span id="val-generation" class="hud-gen">Gen 1 &middot; #5F37A1</span>
+          <span id="val-fps" class="hud-fps">60 fps</span>
+        </div>
+        <div id="val-biome" class="hud-biome">Twilight Moss Highlands</div>
+        <div class="hud-gaze-row">
+          <span id="val-gaze-state" class="hud-gaze-badge is-watched">Watched</span>
+          <span id="val-blink-state" class="hud-blink-badge">Open</span>
+          <span id="val-warmth" class="hud-warmth">Warmth 0%</span>
+        </div>
+        <div class="hud-loveliness-row">
+          <span>Eye Loveliness</span>
+          <span id="val-loveliness" class="hud-loveliness-val">0%</span>
+        </div>
+      </div>
+
+      <label class="hud-control">
+        <span class="hud-label-row">
+          <span>Orbital Distance</span>
+          <output id="val-orbit">0.39 AU</output>
+        </span>
+        <input id="slider-orbit" type="range" min="0" max="100" step="1" value="14" />
+      </label>
+
+      <label class="hud-control">
+        <span class="hud-label-row">
+          <span>Morph Duration</span>
+          <output id="val-duration">3.0s</output>
+        </span>
+        <input id="slider-duration" type="range" min="1.2" max="6.0" step="0.2" value="3.0" />
+      </label>
+
+      <div class="hud-btn-row">
+        <button id="btn-force-blink" type="button" class="hud-btn">
+          Force Blink
+        </button>
+        <button id="btn-solve-vigil" type="button" class="hud-btn">
+          Solve Vigil
+        </button>
+      </div>
+      <div class="hud-btn-row">
+        <button id="btn-cutscene-shift" type="button" class="hud-btn hud-btn-primary">
+          Play Shift Cutscene
+        </button>
+        <button id="btn-trigger-shift" type="button" class="hud-btn">
+          Quick Shift
+        </button>
+      </div>
+    </aside>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
